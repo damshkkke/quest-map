@@ -1,14 +1,7 @@
 import { MapContainer, TileLayer, Marker, Popup, useMapEvents } from 'react-leaflet';
-import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import type { Quest } from '../types/quest';
-
-delete (L.Icon.Default.prototype as any)._getIconUrl;
-L.Icon.Default.mergeOptions({
-  iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
-  iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
-  shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
-});
+import { createQuestIcon, createPendingIcon } from './QuestIcon';
 
 function ClickHandler({ onPick }: { onPick: (lat: number, lng: number) => void }) {
   useMapEvents({
@@ -32,7 +25,8 @@ export function QuestMap({ quests, pendingPoint, onPickPoint, onSelectQuest }: P
       center={[55.7558, 37.6173] as [number, number]}
       zoom={12}
       zoomControl={false}
-      style={{ height: '100vh', width: '100%' }}
+      attributionControl={false}
+      style={{ height: '100%', width: '100%' }}
     >
       <TileLayer
         attribution='&copy; OpenStreetMap contributors'
@@ -41,13 +35,17 @@ export function QuestMap({ quests, pendingPoint, onPickPoint, onSelectQuest }: P
       <ClickHandler onPick={onPickPoint} />
 
       {pendingPoint && (
-        <Marker position={[pendingPoint.lat, pendingPoint.lng] as [number, number]} />
+        <Marker
+          position={[pendingPoint.lat, pendingPoint.lng] as [number, number]}
+          icon={createPendingIcon()}
+        />
       )}
 
       {quests.map((quest) => (
         <Marker
           key={quest.id}
           position={[quest.lat, quest.lng] as [number, number]}
+          icon={createQuestIcon(quest.questType, quest.status)}
           eventHandlers={{ click: () => onSelectQuest(quest) }}
         >
           <Popup>
