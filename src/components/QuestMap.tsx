@@ -1,7 +1,13 @@
-import { MapContainer, TileLayer, Marker, Popup, useMapEvents } from 'react-leaflet';
+// src/components/QuestMap.tsx
+import { MapContainer, TileLayer, Marker, Popup, useMapEvents, useMap } from 'react-leaflet';
+import { LocateFixed } from 'lucide-react';
 import 'leaflet/dist/leaflet.css';
 import type { Quest } from '../types/quest';
-import { createQuestIcon, createPendingIcon } from './QuestIcon';
+import { createQuestIcon, createPendingIcon, createUserIcon } from './QuestIcon';
+import { useGeolocation } from '../hooks/useGeolocation';
+import { MapCenter } from './MapCenter';
+
+const MOSCOW: [number, number] = [55.7558, 37.6173];
 
 function ClickHandler({ onPick }: { onPick: (lat: number, lng: number) => void }) {
   useMapEvents({
@@ -12,6 +18,26 @@ function ClickHandler({ onPick }: { onPick: (lat: number, lng: number) => void }
   return null;
 }
 
+function LocateButton({ coords }: { coords: { lat: number; lng: number } | null }) {
+  const map = useMap();
+  if (!coords) return null;
+
+  return (
+    <button
+      type="button"
+      className="map-locate-btn"
+      onTouchStart={(e) => e.stopPropagation()}
+      onClick={(e) => {
+        e.stopPropagation();
+        map.setView([coords.lat, coords.lng], 13, { animate: true });
+      }}
+      onMouseDown={(e) => e.stopPropagation()}
+      aria-label="Показать моё местоположение"
+    >
+      <LocateFixed size={20} />
+    </button>
+  );
+}
 interface Props {
   quests: Quest[];
   pendingPoint: { lat: number; lng: number } | null;
@@ -20,9 +46,11 @@ interface Props {
 }
 
 export function QuestMap({ quests, pendingPoint, onPickPoint, onSelectQuest }: Props) {
+  const geo = useGeolocation();
+
   return (
     <MapContainer
-      center={[55.7558, 37.6173] as [number, number]}
+      center={MOSCOW}
       zoom={12}
       zoomControl={false}
       attributionControl={false}
@@ -33,6 +61,17 @@ export function QuestMap({ quests, pendingPoint, onPickPoint, onSelectQuest }: P
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
       <ClickHandler onPick={onPickPoint} />
+      <MapCenter coords={geo.coords} />
+
+      {geo.coords && (
+        <Marker
+          position={[geo.coords.lat, geo.coords.lng] as [number, number]}
+          icon={createUserIcon()}
+          interactive={false}
+        />
+      )}
+
+      <LocateButton coords={geo.coords} />
 
       {pendingPoint && (
         <Marker

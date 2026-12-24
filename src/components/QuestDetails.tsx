@@ -20,7 +20,7 @@ const STATUS_LABEL: Record<QuestStatus, string> = {
   completed: 'Завершён',
 };
 
-export function QuestDetails({ quest, onStatusChange, onDelete, onClose }: Props) {
+export function QuestDetails({ quest, onStatusChange, onDelete }: Props) {
   const isCompleted = quest.status === 'completed';
 
   return (

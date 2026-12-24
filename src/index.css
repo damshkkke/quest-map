@@ -333,7 +333,6 @@ button {
 .app-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 12px;
   height: 56px;
   padding: 0 16px;
@@ -353,11 +352,34 @@ button {
   font-weight: 600;
   color: var(--gold);
   margin: 0;
+  min-width: 0;
   white-space: nowrap;
 }
 
 .app-header__icon {
   font-size: 20px;
+  flex-shrink: 0;
+}
+
+.app-header__text {
+  display: inline-block;
+  overflow: hidden;
+  max-width: 200px;        /* запас, чтобы текст помещался целиком */
+  opacity: 1;
+  transition: max-width 300ms ease, opacity 250ms ease;
+}
+
+/* Узкие экраны: текст сворачивается в иконку */
+@media (max-width: 348px) {
+    .app-header {
+    justify-content: flex-start;
+    gap: 12px;
+  }
+
+  .app-header__text {
+    max-width: 0;
+    opacity: 0;
+  }
 }
 
 /* ─── Переключатель Карта/Список ────────────────────── */
@@ -639,4 +661,155 @@ button {
   height: 30px;
   border-width: 2px;
   background: var(--surface);
+}
+
+/* ─── Кнопка фильтра в хедере ───────────────────────── */
+
+.filter-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  background: var(--bg);
+  border: 1px solid rgba(154, 148, 176, 0.2);
+  border-radius: 10px;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color 150ms, border-color 150ms;
+}
+
+.filter-btn.is-active {
+  color: var(--gold);
+  border-color: rgba(224, 180, 92, 0.5);
+}
+
+.filter-btn__dot {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+
+/* ─── Панель фильтра ────────────────────────────────── */
+
+.filter-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.filter-section h4 {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin: 0 0 8px;
+}
+
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.filter-chip {
+  min-height: 36px;
+  padding: 0 14px;
+  background: var(--bg);
+  border: 1px solid rgba(154, 148, 176, 0.25);
+  border-radius: 18px;
+  color: var(--text-muted);
+  font-family: var(--font-body);
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 150ms, color 150ms, border-color 150ms;
+}
+
+.filter-chip.is-active {
+  background: rgba(224, 180, 92, 0.15);
+  border-color: var(--gold);
+  color: var(--gold);
+  font-weight: 600;
+}
+
+.filter-panel .btn {
+  width: 100%;
+}
+
+/* ─── Иконка пользователя ───────────────────────────── */
+
+.user-marker {
+  background: transparent;
+  border: none;
+}
+
+.user-marker__dot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  background: var(--magic);
+  border: 2px solid var(--text);
+  border-radius: 50%;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+  z-index: 1;
+}
+
+.user-marker__pulse {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  background: var(--magic);
+  border-radius: 50%;
+  opacity: 0.5;
+  animation: user-pulse 2s ease-out infinite;
+}
+
+@keyframes user-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.5;
+  }
+  100% {
+    transform: scale(3);
+    opacity: 0;
+  }
+}
+
+/* ─── Кнопка «к себе» ───────────────────────────────── */
+
+.map-locate-btn {
+  position: absolute;
+  right: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  z-index: 500;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface);
+  border: 1px solid rgba(224, 180, 92, 0.3);
+  border-radius: 50%;
+  color: var(--gold);
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  transition: transform 100ms, background 150ms;
+}
+
+.map-locate-btn:active {
+  transform: scale(0.94);
+  background: var(--bg);
 }

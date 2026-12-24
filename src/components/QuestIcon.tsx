@@ -45,3 +45,15 @@ export function createPendingIcon() {
     iconAnchor: [12, 30],
   });
 }
+
+export function createUserIcon() {
+  return L.divIcon({
+    className: 'user-marker',
+    html: `
+      <div class="user-marker__pulse"></div>
+      <div class="user-marker__dot"></div>
+    `,
+    iconSize: [24, 24],
+    iconAnchor: [12, 12],
+  });
+}
