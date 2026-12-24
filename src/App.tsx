@@ -1,5 +1,7 @@
+// src/App.tsx
 import { useState } from 'react';
 import { QuestMap } from './components/QuestMap';
+import { QuestSheet } from './components/QuestSheet';
 import { QuestForm } from './components/QuestForm';
 import { useQuests } from './hooks/useQuests';
 import type { Quest } from './types/quest';
@@ -23,19 +25,22 @@ export default function App() {
         onSelectQuest={setSelectedQuest}
       />
 
-      {pendingPoint && (
-        <div style={{ position: 'absolute', top: 16, left: 16, zIndex: 1000, background: '#fff', padding: 16, borderRadius: 8, maxWidth: 320 }}>
+      <QuestSheet
+        open={pendingPoint !== null}
+        title="Новый квест"
+        onClose={() => setPendingPoint(null)}
+      >
+        {pendingPoint && (
           <QuestForm
             lat={pendingPoint.lat}
             lng={pendingPoint.lng}
             onSave={handleSave}
-            onCancel={() => setPendingPoint(null)}
           />
-        </div>
-      )}
+        )}
+      </QuestSheet>
 
       {selectedQuest && (
-        <div style={{ position: 'absolute', bottom: 16, left: 16, zIndex: 1000, background: '#fff', padding: 16, borderRadius: 8 }}>
+        <div className="quest-details">
           <h4>{selectedQuest.title}</h4>
           <p>Статус: {selectedQuest.status}</p>
           <button onClick={() => { setStatus(selectedQuest.id, 'in_progress'); setSelectedQuest(null); }}>

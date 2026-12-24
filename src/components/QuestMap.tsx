@@ -31,6 +31,7 @@ export function QuestMap({ quests, pendingPoint, onPickPoint, onSelectQuest }: P
     <MapContainer
       center={[55.7558, 37.6173] as [number, number]}
       zoom={12}
+      zoomControl={false}
       style={{ height: '100vh', width: '100%' }}
     >
       <TileLayer

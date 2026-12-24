@@ -1,35 +1,314 @@
-* { 
-  box-sizing: border-box; 
+/* src/index.css */
+
+:root {
+  /* Палитра */
+  --bg: #1a1a2e;
+  --surface: #23233f;
+  --gold: #e0b45c;
+  --magic: #7c5cbf;
+  --teal: #5cb8b0;
+  --text: #f0e6d2;
+  --text-muted: #9a94b0;
+  --success: #5cb87a;
+  --danger: #c85c5c;
+
+  /* Форма */
+  --radius: 12px;
+
+  /* Шрифты */
+  --font-display: 'Cinzel', serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+
+  /* Безопасные зоны для мобильных */
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-body { 
-  margin: 0; 
-  font-family: system-ui, sans-serif;
+* {
+  box-sizing: border-box;
 }
 
-.quest-form { 
-  display: flex; 
-  flex-direction: column; 
-  gap: 8px; 
+html, body, #root {
+  height: 100%;
+  margin: 0;
 }
 
-.quest-form label { 
-  display: flex; 
-  flex-direction: column; 
-  font-size: 13px; 
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior: none; /* чтобы карта не «резинилась» на iOS */
 }
 
-.quest-form input, 
-.quest-form textarea, 
-.quest-form select { 
-  padding: 6px; 
+button {
+  font-family: var(--font-body);
 }
 
-.form-actions { 
-  display: flex; 
-  gap: 8px; 
+/* ─── Карта ─────────────────────────────────────────── */
+
+.leaflet-container {
+  background: var(--bg);
+  font-family: var(--font-body);
 }
 
-.hint { 
-  font-size: 12px; color: #666; 
+.leaflet-tile-pane {
+  filter: sepia(0.35) hue-rotate(-15deg) saturate(0.75) brightness(0.85) contrast(1.05);
+}
+
+.leaflet-control-zoom a {
+  width: 44px !important;
+  height: 44px !important;
+  line-height: 44px !important;
+  background: var(--surface) !important;
+  color: var(--text) !important;
+  border: 1px solid rgba(224, 180, 92, 0.25) !important;
+  font-size: 20px !important;
+}
+
+.leaflet-control-zoom a:hover {
+  background: var(--bg) !important;
+  color: var(--gold) !important;
+}
+
+.leaflet-control-zoom-in {
+  border-radius: 10px 10px 0 0 !important;
+}
+.leaflet-control-zoom-out {
+  border-radius: 0 0 10px 10px !important;
+}
+
+/* Атрибуция — мелко и неброско */
+.leaflet-control-attribution {
+  background: rgba(26, 26, 46, 0.7) !important;
+  color: var(--text-muted) !important;
+  font-size: 10px !important;
+  padding: 2px 6px !important;
+  border-radius: 6px 0 0 0;
+}
+
+.leaflet-control-attribution a {
+  color: var(--text-muted) !important;
+}
+
+/* Попап в единой палитре */
+.leaflet-popup-content-wrapper {
+  background: var(--surface);
+  color: var(--text);
+  border-radius: var(--radius);
+  border: 1px solid rgba(224, 180, 92, 0.25);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.leaflet-popup-tip {
+  background: var(--surface);
+  border: 1px solid rgba(224, 180, 92, 0.25);
+}
+
+.leaflet-popup-content {
+  font-family: var(--font-body);
+  margin: 12px 14px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.leaflet-popup-content strong {
+  font-family: var(--font-display);
+  font-size: 16px;
+  color: var(--gold);
+  display: block;
+  margin-bottom: 6px;
+}
+
+.leaflet-popup-close-button {
+  color: var(--text-muted) !important;
+  font-size: 20px !important;
+  width: 32px !important;
+  height: 32px !important;
+  padding: 0 !important;
+  top: 6px !important;
+  right: 6px !important;
+}
+
+/* ─── Bottom sheet ──────────────────────────────────── */
+
+.quest-sheet__backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 10, 20, 0.55);
+  z-index: 999;
+  animation: fade-in 150ms ease-out;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.quest-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border-radius: 20px 20px 0 0;
+  box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.5);
+  border-top: 1px solid rgba(224, 180, 92, 0.25);
+  z-index: 1000;
+  animation: sheet-up 200ms ease-out;
+  padding-bottom: var(--safe-bottom);
+}
+
+@keyframes sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+.quest-sheet__handle {
+  width: 40px;
+  height: 4px;
+  margin: 10px auto 6px;
+  background: var(--text-muted);
+  border-radius: 2px;
+  opacity: 0.4;
+  flex-shrink: 0;
+}
+
+.quest-sheet__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 16px 12px;
+  flex-shrink: 0;
+}
+
+.quest-sheet__header h3 {
+  font-family: var(--font-display);
+  font-size: 20px;
+  color: var(--gold);
+  margin: 0;
+}
+
+.quest-sheet__close {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid rgba(154, 148, 176, 0.25);
+  border-radius: 50%;
+  color: var(--text-muted);
+  font-size: 16px;
+  cursor: pointer;
+  transition: color 150ms, border-color 150ms;
+}
+
+.quest-sheet__close:hover {
+  color: var(--text);
+  border-color: var(--text-muted);
+}
+
+.quest-sheet__body {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 0 16px 20px;
+}
+
+/* ─── Форма ─────────────────────────────────────────── */
+
+.quest-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.quest-form__coords {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin: 0;
+  padding: 8px 12px;
+  background: var(--bg);
+  border-radius: 8px;
+  border: 1px solid rgba(154, 148, 176, 0.15);
+}
+
+.quest-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.quest-form input,
+.quest-form textarea,
+.quest-form select {
+  width: 100%;
+  padding: 12px 14px;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid rgba(154, 148, 176, 0.25);
+  border-radius: 10px;
+  font-family: var(--font-body);
+  font-size: 16px; /* чтобы iOS не зумил при фокусе */
+  transition: border-color 150ms;
+}
+
+.quest-form input:focus,
+.quest-form textarea:focus,
+.quest-form select:focus {
+  outline: none;
+  border-color: var(--gold);
+}
+
+.quest-form textarea {
+  resize: vertical;
+  min-height: 80px;
+}
+
+.quest-form__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.quest-form .btn {
+  margin-top: 8px;
+}
+
+/* ─── Кнопки ────────────────────────────────────────── */
+
+.btn {
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 10px;
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: opacity 150ms, transform 100ms;
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn--primary {
+  background: var(--gold);
+  color: var(--bg);
+}
+
+.btn--ghost {
+  background: transparent;
+  color: var(--text-muted);
+  border: 1px solid rgba(154, 148, 176, 0.3);
 }
